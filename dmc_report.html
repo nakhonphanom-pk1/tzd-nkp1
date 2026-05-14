@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายงานสถานะนักเรียน DMC — สพป.นครพนม เขต ๑</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Sarabun', sans-serif;
+  background: #f4f6f9;
+  color: #1a1a2e;
+  min-height: 100vh;
+}
+.top-bar {
+  background: linear-gradient(135deg, #1a3a6b, #2563a8);
+  color: white;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.top-bar-icon {
+  width: 44px; height: 44px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.top-bar-title { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.top-bar-sub { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+
+.container { max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
+
+.card {
+  background: white;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  border: 1px solid #e8ecf0;
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a3a6b;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e8f0fe;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title .num {
+  width: 26px; height: 26px;
+  background: #1a3a6b;
+  color: white;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.form-row.full { grid-template-columns: 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+label { font-size: 13px; font-weight: 600; color: #374151; }
+label .req { color: #e53e3e; margin-left: 2px; }
+input, select, textarea {
+  padding: 10px 12px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #1a1a2e;
+  background: #fafafa;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #2563a8;
+  box-shadow: 0 0 0 3px rgba(37,99,168,0.1);
+  background: white;
+}
+textarea { resize: vertical; min-height: 80px; }
+select { cursor: pointer; }
+
+/* Student cards */
+.students-wrap { display: flex; flex-direction: column; gap: 14px; }
+.student-card {
+  background: #f8faff;
+  border: 1.5px solid #dbeafe;
+  border-radius: 10px;
+  padding: 16px;
+  position: relative;
+}
+.student-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.student-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: #2563a8;
+  background: #dbeafe;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.btn-remove {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.btn-remove:hover { background: #fecaca; }
+
+.btn-add {
+  width: 100%;
+  padding: 12px;
+  background: #eff6ff;
+  color: #2563a8;
+  border: 2px dashed #93c5fd;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 4px;
+  transition: all 0.2s;
+}
+.btn-add:hover { background: #dbeafe; border-color: #2563a8; }
+
+.btn-submit {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #1a3a6b, #2563a8);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.2s, transform 0.1s;
+  box-shadow: 0 4px 14px rgba(37,99,168,0.35);
+}
+.btn-submit:hover { opacity: 0.92; transform: translateY(-1px); }
+.btn-submit:active { transform: translateY(0); }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.notice {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: #78350f;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+/* Success */
+.success-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+}
+.success-overlay.show { display: flex; }
+.success-box {
+  background: white;
+  border-radius: 16px;
+  padding: 36px 32px;
+  text-align: center;
+  max-width: 360px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.success-icon { font-size: 56px; margin-bottom: 12px; }
+.success-title { font-size: 20px; font-weight: 700; color: #166534; margin-bottom: 8px; }
+.success-sub { font-size: 14px; color: #6b7280; margin-bottom: 24px; line-height: 1.6; }
+.btn-ok {
+  padding: 12px 32px;
+  background: #166534;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+@media (max-width: 540px) {
+  .form-row { grid-template-columns: 1fr; }
+  .top-bar-title { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-icon">📋</div>
+  <div>
+    <div class="top-bar-title">แบบรายงานสถานะนักเรียนที่ไม่สามารถจำหน่ายได้ (DMC)</div>
+    <div class="top-bar-sub">สำนักงานเขตพื้นที่การศึกษาประถมศึกษานครพนม เขต ๑</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="notice">
+    ⚠️ แบบรายงานนี้ใช้สำหรับรายงานสถานะการดำเนินการช่วยเหลือนักเรียนที่ปรากฏในระบบจัดเก็บข้อมูลนักเรียนรายบุคคล (DMC) ว่าไม่สามารถจำหน่ายได้ ตามโครงการ Thailand Zero Dropout กรุณากรอกข้อมูลให้ครบถ้วนและตรงตามความเป็นจริง
+  </div>
+
+  <!-- Section 1 -->
+  <div class="card">
+    <div class="card-title"><span class="num">๑</span> ข้อมูลสถานศึกษาและผู้รายงาน</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>ชื่อสถานศึกษา <span class="req">*</span></label>
+        <input type="text" id="schoolName" placeholder="กรอกชื่อสถานศึกษา" required>
+      </div>
+      <div class="form-group">
+        <label>อำเภอ <span class="req">*</span></label>
+        <select id="district" required>
+          <option value="">— เลือกอำเภอ —</option>
+          <option>อำเภอเมืองนครพนม</option>
+          <option>อำเภอธาตุพนม</option>
+          <option>อำเภอนาแก</option>
+          <option>อำเภอเรณูนคร</option>
+          <option>อำเภอปลาปาก</option>
+          <option>อำเภอวังยาง</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>ชื่อ-นามสกุลผู้รายงาน <span class="req">*</span></label>
+        <input type="text" id="reporterName" placeholder="ชื่อ-นามสกุล" required>
+      </div>
+      <div class="form-group">
+        <label>ตำแหน่ง <span class="req">*</span></label>
+        <input type="text" id="reporterPosition" placeholder="เช่น ครูประจำชั้น, ครูแนะแนว" required>
+      </div>
+    </div>
+
+    <div class="form-row full">
+      <div class="form-group">
+        <label>วันที่รายงาน <span class="req">*</span></label>
+        <input type="date" id="reportDate" required>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="card">
+    <div class="card-title"><span class="num">๒</span> รายงานสถานะนักเรียนรายบุคคล</div>
+
+    <div class="students-wrap" id="studentsWrap"></div>
+    <button class="btn-add" onclick="addStudent()">+ เพิ่มรายชื่อนักเรียน</button>
+  </div>
+
+  <button class="btn-submit" id="submitBtn" onclick="submitForm()">
+    📤 ส่งรายงานต่อสำนักงานเขตพื้นที่การศึกษา
+  </button>
+
+</div>
+
+<!-- Success overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-icon">✅</div>
+    <div class="success-title">ส่งรายงานเรียบร้อยแล้ว</div>
+    <div class="success-sub">สำนักงานเขตพื้นที่การศึกษาประถมศึกษานครพนม เขต ๑ ได้รับรายงานของท่านแล้ว ขอบคุณที่ดำเนินการรายงานสถานะนักเรียน</div>
+    <button class="btn-ok" onclick="resetForm()">กรอกรายงานใหม่</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js';
+import { getDatabase, ref, push } from 'https://www.gstatic.com/firebasejs/10.11.0/firebase-database.js';
+
+const firebaseConfig = {
+  databaseURL: 'https://nkp1-tzd-dmc-default-rtdb.firebaseio.com'
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+let studentCount = 0;
+
+function addStudent() {
+  studentCount++;
+  const wrap = document.getElementById('studentsWrap');
+  const id = 'student_' + studentCount;
+  const div = document.createElement('div');
+  div.className = 'student-card';
+  div.id = id;
+  div.innerHTML = `
+    <div class="student-header">
+      <span class="student-num">นักเรียนคนที่ ${studentCount}</span>
+      ${studentCount > 1 ? `<button class="btn-remove" onclick="removeStudent('${id}')">✕ ลบ</button>` : ''}
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ชื่อ-นามสกุลนักเรียน <span class="req">*</span></label>
+        <input type="text" name="studentName" placeholder="ชื่อ-นามสกุล" required>
+      </div>
+      <div class="form-group">
+        <label>เลขประจำตัวประชาชน <span class="req">*</span></label>
+        <input type="text" name="studentCid" placeholder="เลข 13 หลัก" maxlength="13" required>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ระดับชั้น/การศึกษาล่าสุด <span class="req">*</span></label>
+        <input type="text" name="studentGrade" placeholder="เช่น ชั้นประถมศึกษาปีที่ ๖" required>
+      </div>
+      <div class="form-group">
+        <label>อายุ (ปี)</label>
+        <input type="number" name="studentAge" placeholder="อายุ" min="3" max="25">
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group">
+        <label>การติดต่อและติดตามนักเรียน <span class="req">*</span></label>
+        <textarea name="contact" placeholder="โปรดระบุว่าได้ดำเนินการติดต่อหรือติดตามนักเรียนแล้วหรือยัง และผลเป็นอย่างไร" required></textarea>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group">
+        <label>การให้ความช่วยเหลือที่ได้ดำเนินการแล้ว <span class="req">*</span></label>
+        <textarea name="assistance" placeholder="เช่น การประสานผู้ปกครอง การเยี่ยมบ้าน การมอบทุนการศึกษา เป็นต้น" required></textarea>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group">
+        <label>การส่งต่อทางการศึกษา <span class="req">*</span></label>
+        <textarea name="referral" placeholder="โปรดระบุว่าได้ดำเนินการส่งต่อหรือยัง เช่น ประสานสถานศึกษาปลายทาง แจ้ง กศน. ประสาน อบต. เป็นต้น" required></textarea>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group">
+        <label>สถานะปัจจุบันของนักเรียน <span class="req">*</span></label>
+        <textarea name="currentStatus" placeholder="โปรดระบุสถานะปัจจุบัน เช่น กลับเข้าสู่ระบบการศึกษาแล้ว อยู่ระหว่างดำเนินการ ติดต่อไม่ได้ เป็นต้น" required></textarea>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group">
+        <label>ปัญหา อุปสรรค และความต้องการให้สำนักงานเขตพื้นที่การศึกษาให้การสนับสนุน</label>
+        <textarea name="needHelp" placeholder="หากมีประเด็นที่ต้องการให้สำนักงานเขตพื้นที่การศึกษาประถมศึกษานครพนม เขต ๑ ให้การสนับสนุน โปรดระบุ"></textarea>
+      </div>
+    </div>
+  `;
+  wrap.appendChild(div);
+}
+
+window.addStudent = addStudent;
+
+window.removeStudent = function(id) {
+  document.getElementById(id).remove();
+};
+
+// ตั้งวันที่วันนี้
+const today = new Date();
+const yyyy = today.getFullYear() + 543;
+const mm = String(today.getMonth()+1).padStart(2,'0');
+const dd = String(today.getDate()).padStart(2,'0');
+document.getElementById('reportDate').value = `${today.getFullYear()}-${mm}-${dd}`;
+
+// เพิ่มนักเรียนคนแรกอัตโนมัติ
+addStudent();
+
+window.submitForm = async function() {
+  const schoolName = document.getElementById('schoolName').value.trim();
+  const district = document.getElementById('district').value;
+  const reporterName = document.getElementById('reporterName').value.trim();
+  const reporterPosition = document.getElementById('reporterPosition').value.trim();
+  const reportDate = document.getElementById('reportDate').value;
+
+  if (!schoolName || !district || !reporterName || !reporterPosition || !reportDate) {
+    alert('กรุณากรอกข้อมูลสถานศึกษาและผู้รายงานให้ครบถ้วน');
+    return;
+  }
+
+  const cards = document.querySelectorAll('.student-card');
+  if (cards.length === 0) {
+    alert('กรุณาเพิ่มรายชื่อนักเรียนอย่างน้อย ๑ คน');
+    return;
+  }
+
+  const students = [];
+  let valid = true;
+  cards.forEach(card => {
+    const name = card.querySelector('[name="studentName"]').value.trim();
+    const cid = card.querySelector('[name="studentCid"]').value.trim();
+    const grade = card.querySelector('[name="studentGrade"]').value.trim();
+    const age = card.querySelector('[name="studentAge"]').value.trim();
+    const contact = card.querySelector('[name="contact"]').value.trim();
+    const assistance = card.querySelector('[name="assistance"]').value.trim();
+    const referral = card.querySelector('[name="referral"]').value.trim();
+    const currentStatus = card.querySelector('[name="currentStatus"]').value.trim();
+    const needHelp = card.querySelector('[name="needHelp"]').value.trim();
+
+    if (!name || !cid || !grade || !contact || !assistance || !referral || !currentStatus) {
+      valid = false;
+    }
+    students.push({ name, cid, grade, age, contact, assistance, referral, currentStatus, needHelp });
+  });
+
+  if (!valid) {
+    alert('กรุณากรอกข้อมูลนักเรียนให้ครบถ้วนทุกช่องที่มีเครื่องหมาย *');
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ กำลังส่งข้อมูล...';
+
+  try {
+    const payload = {
+      schoolName, district, reporterName, reporterPosition, reportDate,
+      students,
+      submittedAt: new Date().toISOString(),
+      submittedAtThai: `${dd}/${mm}/${yyyy}`
+    };
+    await push(ref(db, 'dmc_reports'), payload);
+    document.getElementById('successOverlay').classList.add('show');
+  } catch(e) {
+    alert('เกิดข้อผิดพลาด: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = '📤 ส่งรายงานต่อสำนักงานเขตพื้นที่การศึกษา';
+  }
+};
+
+window.resetForm = function() {
+  document.getElementById('schoolName').value = '';
+  document.getElementById('district').value = '';
+  document.getElementById('reporterName').value = '';
+  document.getElementById('reporterPosition').value = '';
+  document.getElementById('studentsWrap').innerHTML = '';
+  studentCount = 0;
+  addStudent();
+  document.getElementById('successOverlay').classList.remove('show');
+  document.getElementById('submitBtn').disabled = false;
+  document.getElementById('submitBtn').textContent = '📤 ส่งรายงานต่อสำนักงานเขตพื้นที่การศึกษา';
+  window.scrollTo(0, 0);
+};
+</script>
+</body>
+</html>
